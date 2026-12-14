@@ -19,26 +19,25 @@ cd islandora_workbench
 
 Switch the commit ID to the one corresponding to this patch
 ```bash
-git checkout 3373db618c90d9530deb52437573c32d95dcf9c4
+git checkout 422573fd5974ccf2250b9d4a56572681d89c2b81
 ```
+
+Get the 'create_media' and 'parent_id' patches and their corresponding tests
+```bash
+BRANCH=update-patches-with-tests
+REPO=islandora_workbench_lite
+curl -L https://github.com/digitalutsc/$REPO/archive/refs/heads/$BRANCH.tar.gz \
+  | tar -xz --strip-components=1 \
+    $REPO-$BRANCH/patch_tests \
+    $REPO-$BRANCH/parent_id.patch \
+    $REPO-$BRANCH/create_media.patch
+```
+
+Apply 'create_media' and 'parent_id' patches
 
 Get and apply the `create_media` patch
 ```bash
-wget https://raw.githubusercontent.com/digitalutsc/islandora_workbench_lite/refs/heads/main/create_media.patch
-```
-
-bash
-```
 git apply --ignore-space-change < create_media.patch
-```
-
-Get and apply the `parent_id` patch
-
-```bash
-wget https://raw.githubusercontent.com/digitalutsc/islandora_workbench_lite/refs/heads/main/parent_id.patch
-```
-
-```bash
 git apply < parent_id.patch
 ```
 
