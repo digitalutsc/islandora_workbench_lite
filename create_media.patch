@@ -1,31 +1,35 @@
 diff --git a/workbench_utils.py b/workbench_utils.py
-index 6d41d2b..572085b 100644
+index 1884606..45f213e 100644
 --- a/workbench_utils.py
 +++ b/workbench_utils.py
-@@ -2095,8 +2095,7 @@ def check_input(config, args):
-             "task",
-             "host",
-             "username",
--            "password",
--            "media_type",
-+            "password"
-         ]
-         for add_media_required_option in add_media_required_options:
-             if add_media_required_option not in config_keys:
-@@ -2113,8 +2112,7 @@ def check_input(config, args):
-             "host",
-             "username",
-             "password",
--            "input_csv",
--            "media_type",
-+            "input_csv"
-         ]
-         for update_media_required_option in update_media_required_options:
-             if update_media_required_option not in config_keys:
-@@ -2360,37 +2358,6 @@ def check_input(config, args):
+@@ -1923,12 +1923,12 @@ def check_input(config: dict, args: Namespace) -> None:
+         )
+     elif config["task"] == "add_media":
+         check_for_required_config_keys(
+-            config_keys, ["task", "host", "username", "password", "media_type"]
++            config_keys, ["task", "host", "username", "password"]
+         )
+     elif config["task"] in ["update_media", "update_media_by_node"]:
+         check_for_required_config_keys(
+             config_keys,
+-            ["task", "host", "username", "password", "input_csv", "media_type"],
++            ["task", "host", "username", "password", "input_csv"],
+         )
+         update_mode_options = ["replace", "append", "delete"]
+         if config["update_mode"] not in update_mode_options:
+@@ -2141,7 +2141,7 @@ def check_input(config: dict, args: Namespace) -> None:
+ 
+     check_csv_file_exists(config, "node_fields")
+ 
+-    # Check column headers in CSV file. Does not apply to add_media or update_media/update_media_by_node tasks (handled just below).
++    # Check column headers in CSV file.
+     csv_data = get_csv_data(config)
+     if config["csv_headers"] == "labels" and config["task"] in [
+         "create",
+@@ -2167,38 +2167,6 @@ def check_input(config: dict, args: Namespace) -> None:
      else:
          csv_column_headers = csv_data.fieldnames
-
+ 
 -    if config["task"] in ["add_media", "update_media", "update_media_by_node"]:
 -        field_definitions = get_field_definitions(config, "media", config["media_type"])
 -        base_media_fields = ["status", "uid", "langcode"]
@@ -57,20 +61,26 @@ index 6d41d2b..572085b 100644
 -        message = "OK, CSV column headers match Drupal field names."
 -        print(message)
 -        logging.info(message)
-
+-
      # Check whether each row contains the same number of columns as there are headers.
      row_count = 0
-@@ -3540,6 +3507,9 @@ def check_input(config, args):
-         and "file" in csv_column_headers
+     for row_count, row in enumerate(csv_data, start=1):
+@@ -3358,8 +3326,12 @@ def check_input(config: dict, args: Namespace) -> None:
+         or config["task"] == "update_media"
+         or config["task"] == "update_media_by_node"
      ):
-         if (
+-        if config["nodes_only"] is False and (
+-            config["paged_content_from_directories"] is False
++        if (
 +            config["task"] == "add_media"
 +            or config["task"] == "update_media"
 +            and "file" in csv_column_headers or
-             config["nodes_only"] is False
-             and config["paged_content_from_directories"] is False
++            config["nodes_only"] is False
++            and config["paged_content_from_directories"] is False
+             and config["paged_content_from_directories_parents_exist"] is False
          ):
-@@ -5595,6 +5565,18 @@ def create_media(
+             # Temporary fix for https://github.com/mjordan/islandora_workbench/issues/478.
+@@ -5534,6 +5506,19 @@ def create_media(
            it doesn't have sufficient information to create the media, or None
            if config['nodes_only'] is True.
      """
@@ -79,7 +89,8 @@ index 6d41d2b..572085b 100644
 +        """Get node field_islandora_object_media from Drupal.
 +        """
 +        node_url = config['host'] + '/node/' + node_id + '?_format=json'
-+        node_response = issue_request(config, 'GET', node_url)
++        with requests_cache.disabled():
++            node_response = issue_request(config, 'GET', node_url)
 +        if node_response.status_code == 200:
 +            node_dict = json.loads(node_response.text)
 +            return node_dict['field_islandora_object_media']
@@ -88,8 +99,8 @@ index 6d41d2b..572085b 100644
 +
      if config["nodes_only"] is True:
          return None
-
-@@ -5734,7 +5716,6 @@ def create_media(
+ 
+@@ -5674,7 +5659,6 @@ def create_media(
                  ],
                  "name": [{"value": media_name}],
                  media_field: [{"value": filename}],
@@ -97,7 +108,7 @@ index 6d41d2b..572085b 100644
                  "field_media_use": [
                      {"target_id": media_use_tids[0], "target_type": "taxonomy_term"}
                  ],
-@@ -5750,7 +5731,6 @@ def create_media(
+@@ -5690,7 +5674,6 @@ def create_media(
                  ],
                  "name": [{"value": media_name}],
                  media_field: [{"target_id": file_result, "target_type": "file"}],
@@ -105,10 +116,10 @@ index 6d41d2b..572085b 100644
                  "field_media_use": [
                      {"target_id": media_use_tids[0], "target_type": "taxonomy_term"}
                  ],
-@@ -6021,6 +6001,65 @@ def create_media(
+@@ -5961,6 +5944,65 @@ def create_media(
                          filename,
                      )
-
+ 
 +            # Update the node reference field
 +            if media_response.status_code == 201:
 +
@@ -171,10 +182,3 @@ index 6d41d2b..572085b 100644
              # Execute media-specific post-create scripts, if any are configured.
              if "media_post_create" in config and len(config["media_post_create"]) > 0:
                  for command in config["media_post_create"]:
-@@ -12791,4 +12830,4 @@ def is_running_in_docker():
-     if "ISLANDORA_WORKBENCH_IS_RUNNING_IN_DOCKER" in os.environ:
-         return True
-     else:
--        return False
-+        return False
-\ No newline at end of file
