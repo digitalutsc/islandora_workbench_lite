@@ -1,0 +1,8 @@
+task: create
+host: https://islandora.io
+username: admin
+password: e0pHYBKXWUuU4hhRNgv57vWtoquQHsJM
+input_dir: "patch_tests/assets/create_paged_content_test"
+nodes_only: true
+id_field: field_local_identifier
+secure_ssl_only: false

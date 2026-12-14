@@ -1,0 +1,12 @@
+task: create
+host: https://islandora.io
+username: admin
+password: e0pHYBKXWUuU4hhRNgv57vWtoquQHsJM
+input_csv: create.csv
+input_dir: "patch_tests/assets/create_media_nodes_test"
+additional_files:
+ - preservation: "http://pcdm.org/use#PreservationMasterFile"
+standalone_media_url: true
+secure_ssl_only: false
+nodes_only: true
+id_field: "id"
