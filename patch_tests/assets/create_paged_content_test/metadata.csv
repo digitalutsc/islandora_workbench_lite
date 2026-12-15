@@ -1,0 +1,10 @@
+field_local_identifier,parent_id,field_weight,file,title,field_model,field_member_of
+001,,,,Postcard 1,Compound Object,
+003,001,1,,Front of postcard 1,Image,
+004,001,2,,Back of postcard 1,Image,
+002,,,,Postcard 2,Compound Object,
+006,002,1,,Front of postcard 2,Image,
+007,002,2,,Back of postcard 2,Image,
+008,,,,Postcard 3,Compound Object,
+009,008,1,,Front of postcard 3,Page,
+010,008,2,,Back of postcard 3,Page,
